@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17365d">
+<title>Zona Home | Calculadora de desplazamientos</title>
+<style>
+:root{--navy:#17365d;--blue:#245b8f;--ink:#172538;--muted:#65758a;--line:#dce4ee;--bg:#f3f6fa;--white:#fff;--green:#167348;--greenbg:#e8f5ee}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#edf2f8,#f8fafc 55%,#eaf0f7);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.app{width:min(100%,560px);background:var(--white);border:1px solid #e3e9f1;border-radius:22px;box-shadow:0 18px 55px rgba(23,54,93,.12);overflow:hidden}
+header{background:var(--navy);color:white;padding:25px 28px 23px}
+.brand{font-size:12px;letter-spacing:2.1px;font-weight:800;opacity:.82}
+h1{font-size:24px;line-height:1.2;margin:9px 0 5px;font-weight:750}
+.sub{font-size:13px;color:#d7e4f2;margin:0}
+main{padding:27px 28px 25px}
+label{display:block;font-size:13px;font-weight:700;color:#35465c;margin-bottom:9px}
+.input-wrap{position:relative}
+input{width:100%;height:54px;border:1.5px solid var(--line);border-radius:12px;padding:0 58px 0 16px;font-size:20px;font-weight:650;color:var(--ink);outline:none;transition:.15s}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(36,91,143,.10)}
+.unit{position:absolute;right:17px;top:17px;color:var(--muted);font-size:14px;font-weight:650}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 22px}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}
+.tile{border:1px solid var(--line);background:#f8fafc;border-radius:14px;padding:15px 16px}
+.tile small{display:block;color:var(--muted);font-size:12px;font-weight:650;margin-bottom:7px}
+.tile strong{font-size:25px;letter-spacing:-.6px}
+.tile.amount{background:var(--greenbg);border-color:#d1eadc}
+.tile.amount strong{color:var(--green)}
+.detail{display:flex;justify-content:space-between;gap:10px;padding:10px 1px;border-bottom:1px solid #edf1f5;font-size:13px;color:var(--muted)}
+.detail b{color:var(--ink);font-weight:650}
+.message{margin-top:20px}
+.message-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.message-head label{margin:0}
+.tag{font-size:10px;font-weight:800;letter-spacing:.7px;color:var(--green);background:var(--greenbg);padding:5px 8px;border-radius:20px}
+textarea{width:100%;min-height:112px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:13px/1.55 inherit;color:#34465b;background:#fbfcfe;outline:none}
+button{width:100%;border:0;border-radius:12px;background:var(--navy);color:white;font-size:14px;font-weight:750;padding:15px 18px;margin-top:12px;cursor:pointer;transition:.15s}
+button:hover{background:#214d7d;transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+.settings{margin-top:22px;border-top:1px solid #edf1f5;padding-top:15px}
+summary{font-size:12px;color:var(--muted);font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary:after{content:"＋";font-size:16px}details[open] summary:after{content:"−"}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.settings-grid input{height:43px;font-size:15px;padding-right:12px}
+footer{padding:0 28px 22px;color:#8995a5;font-size:11px;line-height:1.45}
+.toast{height:18px;text-align:center;color:var(--green);font-size:12px;font-weight:700;margin-top:8px}
+@media(max-width:480px){body{padding:12px}.app{border-radius:18px}header{padding:22px}main{padding:22px}footer{padding:0 22px 20px}.tile strong{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">ZONA HOME SOLUTIONS</div>
+  <h1>Calculadora de desplazamientos</h1>
+  <p class="sub">Cálculo rápido del exceso de kilometraje para presupuestos y encargos.</p>
+</header>
+<main>
+  <label for="km">Kilómetros totales del servicio (ida y vuelta)</label>
+  <div class="input-wrap"><input id="km" type="number" min="0" step="0.1" value="180" inputmode="decimal"><span class="unit">km</span></div>
+  <p class="hint">Introduce el recorrido total estimado. El suplemento se calcula automáticamente.</p>
+
+  <div class="result">
+    <div class="tile"><small>KILÓMETROS EXCEDIDOS</small><strong id="excess">90 km</strong></div>
+    <div class="tile amount"><small>SUPLEMENTO</small><strong id="amount">27,00 €</strong></div>
+  </div>
+  <div class="detail"><span>Cobertura incluida</span><b id="coverageText">90 km</b></div>
+  <div class="detail"><span>Tarifa por km excedido</span><b id="rateText">0,30 €/km</b></div>
+  <div class="detail"><span>IVA</span><b>No incluido</b></div>
+
+  <section class="message">
+    <div class="message-head"><label for="clientMessage">Mensaje listo para enviar al cliente</label><span class="tag">COPIAR Y PEGAR</span></div>
+    <textarea id="clientMessage" readonly></textarea>
+    <button id="copyBtn" type="button">Copiar mensaje para Emais</button>
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </section>
+
+  <details class="settings">
+    <summary>Configuración de tarifas</summary>
+    <div class="settings-grid">
+      <div><label for="coverage">Cobertura incluida (km)</label><input id="coverage" type="number" min="0" step="1" value="90"></div>
+      <div><label for="rate">Tarifa por km (€)</label><input id="rate" type="number" min="0" step="0.01" value="0.30"></div>
+    </div>
+    <p class="hint">Valores estándar: 90 km incluidos y 0,30 € por cada km adicional. Los cambios se guardan en este navegador.</p>
+  </details>
+</main>
+<footer>Zona Home Solutions · Herramienta interna de apoyo a presupuestos. El cálculo aplica: máximo entre cero y (km totales − cobertura) × tarifa.</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (n, digits=2) => n.toLocaleString('es-ES',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+function update(){
+  const km = Math.max(0, Number($('km').value)||0);
+  const coverage = Math.max(0, Number($('coverage').value)||0);
+  const rate = Math.max(0, Number($('rate').value)||0);
+  const excess = Math.max(0, km-coverage);
+  const amount = excess*rate;
+  $('excess').textContent = `${fmt(excess, excess%1 ? 1:0)} km`;
+  $('amount').textContent = `${fmt(amount)} €`;
+  $('coverageText').textContent = `${fmt(coverage, coverage%1 ? 1:0)} km`;
+  $('rateText').textContent = `${fmt(rate)} €/km`;
+  $('clientMessage').value = `Para proceder con el encargo solicitado, necesitamos vuestra autorización del exceso de kilometraje: ${fmt(amount)} € (${fmt(km, km%1 ? 1:0)} km totales - ${fmt(coverage, coverage%1 ? 1:0)} km de cobertura x ${fmt(rate)} €/km).`;
+}
+['km','coverage','rate'].forEach(id => $(id).addEventListener('input',()=>{
+  if(id!=='km'){
+    localStorage.setItem(id,$(id).value);
+  }
+  update();
+}));
+['coverage','rate'].forEach(id=>{
+  const saved=localStorage.getItem(id);
+  if(saved!==null) $(id).value=saved;
+});
+$('copyBtn').addEventListener('click',async()=>{
+  try{
+    await navigator.clipboard.writeText($('clientMessage').value);
+    $('toast').textContent='¡Mensaje copiado! Ya puedes pegarlo en tu correo.';
+  }catch(e){
+    $('clientMessage').select();
+    document.execCommand('copy');
+    $('toast').textContent='Mensaje seleccionado/copiadо. Ya puedes pegarlo en tu correo.';
+  }
+});
+$('km').addEventListener('focus',()=> $('km').select());
+update();
+</script>
+</body>
+</html>
